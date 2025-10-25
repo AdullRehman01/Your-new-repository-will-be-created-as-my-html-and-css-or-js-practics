@@ -1,0 +1,77 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Simple Data Form</title>
+  <style>
+    body{font-family: Arial, sans-serif; padding:20px; max-width:600px; margin:auto;}
+    label{display:block; margin-top:10px;}
+    input, textarea{width:100%; padding:8px; box-sizing:border-box;}
+    button{margin-top:12px; padding:10px 15px;}
+  </style>
+</head>
+<body>
+  <h2>Fill the form</h2>
+  <form id="dataForm">
+    <label>Name
+      <input type="text" id="name" required>
+    </label>
+    <label>Email
+      <input type="email" id="email" required>
+    </label>
+    <label>Message
+      <textarea id="message" rows="4"></textarea>
+    </label>
+    <button type="submit">Save Entry</button>
+  </form>
+
+  <p>
+    <button id="goTable">Go view table (open table.html)</button>
+    <button id="clearAll">Clear ALL saved entries</button>
+  </p>
+
+  <script>
+    const form = document.getElementById('dataForm');
+    const STORAGE_KEY = 'my_entries_v1';
+
+    function loadEntries(){
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+      } catch(e) { return []; }
+    }
+    function saveEntries(arr){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    }
+
+    form.addEventListener('submit', e=>{
+      e.preventDefault();
+      const name = document.getElementById('name').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const message = document.getElementById('message').value.trim();
+      if(!name || !email){ alert('Name and email required'); return; }
+
+      const entries = loadEntries();
+      entries.push({
+        id: Date.now(),
+        name, email, message,
+        created: new Date().toISOString()
+      });
+
+
+      form.reset();
+    });
+
+    document.getElementById('goTable').addEventListener('click', ()=>{
+      // open table.html in new tab
+      window.open('table.html', '_blank');
+    });
+
+    document.getElementById('clearAll').addEventListener('click', ()=>{
+      if(confirm('Clear all saved entries?')) {
+        localStorage.removeItem(STORAGE_KEY);
+        alert('Cleared');
+      }
+    });
+  </script>
+</body>
+</html>
